@@ -119,6 +119,9 @@
 
     window.addEventListener('message', (event) => {
       if (event.data && event.data.type === 'OPEN_TOP_SCANNER') {
+        if (event.source) {
+          try { event.source.postMessage({ type: 'TOP_SCANNER_ACK' }, '*'); } catch (e) {}
+        }
         startTopScanner();
       }
     });
