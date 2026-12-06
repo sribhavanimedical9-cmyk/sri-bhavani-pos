@@ -1,43 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sri Bhavani Medical & General Store</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f766e" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#064e3b">
+  <title>Sri Bhavani POS</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-512.png">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #0f172a;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background-color: #064e3b; }
+    iframe { width: 100%; height: 100%; border: none; display: block; }
   </style>
 </head>
 <body>
-  <!-- Replace YOUR_APPS_SCRIPT_EXEC_URL below with your Google Apps Script /exec URL -->
-  <iframe
-    id="appFrame"
-    src="https://script.google.com/macros/s/AKfycbxYZjY3mL6vfKEoZ-_qFvISfzYeN0ZYpRLk_Bbo5yqN0JweBI04lkzgRjqdohBtB4l9/exec"
-    allow="camera *; microphone *; fullscreen *; clipboard-read; clipboard-write"
+  <iframe 
+    id="posFrame"
+    src="https://script.google.com/macros/s/AKfycbxYZjY3mL6vfKEoZ-_qFvISfzYeN0ZYpRLk_Bbo5yqN0JweBI04lkzgRjqdohBtB4l9/exec" 
+    allow="camera *; microphone; clipboard-read; clipboard-write"
     allowfullscreen>
   </iframe>
 
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js');
       });
     }
+
+    let cameraPermChecked = false;
+    window.addEventListener('pointerdown', async () => {
+      if (cameraPermChecked || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      cameraPermChecked = true;
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          const status = await navigator.permissions.query({ name: 'camera' });
+          if (status.state === 'granted') return;
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        stream.getTracks().forEach(track => track.stop());
+      } catch (e) {}
+    }, { once: true });
   </script>
 </body>
 </html>
